@@ -1,0 +1,22 @@
+{
+  "name": "alzalavoz",
+  "version": "0.1.0",
+  "description": "Canal seguro y anónimo para que niños y adolescentes denuncien bullying con evidencias, con protocolo de crisis y panel para adultos responsables.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --env-file=.env --watch server/index.js",
+    "test": "node pruebas/triaje.mjs",
+    "test:roles": "node pruebas/roles-adultos.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "multer": "^2.2.0",
+    "pg": "^8.23.1",
+    "web-push": "^3.6.7"
+  }
+}

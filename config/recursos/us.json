@@ -1,0 +1,33 @@
+{
+  "_verificado": "2026-08-01 contra 988lifeline.org: 24/7 en español por teléfono, chat y TEXTO (enviar AYUDA al 988). Volver a verificar cada 6 meses.",
+  "pais": "United States",
+  "zona": "America/New_York",
+  "recursos": [
+    {
+      "nombre": "Emergencias",
+      "contacto": "911",
+      "cuando": "Si tú o alguien está en peligro ahora mismo",
+      "horario": "24h"
+    },
+    {
+      "nombre": "988 — escribe, no hace falta hablar",
+      "contacto": "Manda AYUDA al 988",
+      "cuando": "Si no puedes hablar en voz alta o hay alguien cerca",
+      "horario": "24h",
+      "nota": "Responden en español, a cualquier hora. Es gratis."
+    },
+    {
+      "nombre": "988 Suicide & Crisis Lifeline",
+      "contacto": "Llama al 988",
+      "cuando": "Si te sientes muy mal y necesitas hablar con alguien",
+      "horario": "24h"
+    },
+    {
+      "nombre": "A trusted adult",
+      "contacto": "Your teacher, school counselor, your parents",
+      "cuando": "Always. You don't have to carry this alone.",
+      "horario": "24h"
+    }
+  ],
+  "mensaje": "What you feel is valid, and asking for help is brave. You are not alone."
+}

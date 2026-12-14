@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlzaLaVoz — Panel de adultos</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="adulto.css">
+</head>
+<body>
+<main>
+  <h1>Panel de <span>adultos</span></h1>
+  <p class="sub" id="lema-panel">Entra con tu cuenta. Las familias se registran con el código del colegio; el administrador da de alta a docentes y DECE.</p>
+
+  <section id="acceso" class="tarjeta">
+    <div class="fila">
+      <button id="tab-login" class="principal" data-modo="login">Ya tengo cuenta</button>
+      <button id="tab-registro" class="secundario" data-modo="registro">Registrarme</button>
+    </div>
+    <div id="form-registro" class="oculto">
+      <input id="reg-codigo" placeholder="Código de adultos del colegio (GUIA-XXX-XXX)" class="mayus">
+      <input id="reg-nombre" placeholder="Tu nombre completo">
+      <p class="meta">Registro para padre, madre o representante. Si eres docente o DECE, solicita tu cuenta al administrador.</p>
+    </div>
+    <input id="email" type="email" placeholder="Email" autocomplete="username">
+    <input id="password" type="password" placeholder="Contraseña (mínimo 10 caracteres)" autocomplete="current-password">
+    <button id="btn-entrar" class="principal">Entrar</button>
+  </section>
+
+  <section id="panel-familia" class="oculto">
+    <p class="sub" id="quien-familia"></p>
+    <p class="sub">Aquí no verás lo que cuentan los alumnos: eso es suyo y lo atiende el equipo del colegio.
+    Lo que sí puedes ver es si el canal está vivo y si alguien está respondiendo.</p>
+    <div id="familia"></div>
+  </section>
+
+  <section id="panel" class="oculto">
+    <div class="cabecera">
+      <p class="sub" id="quien"></p>
+      <div class="fila">
+        <button id="btn-push" class="secundario">🔔 Alertas en este dispositivo</button>
+        <button id="btn-wa" class="secundario">💬 Avisos por WhatsApp</button>
+      </div>
+    </div>
+    <div id="caja-wa" class="tarjeta oculto">
+      <h3>Avisos por WhatsApp</h3>
+      <p class="meta">Te llega un mensaje cuando hay algo que atender. Nunca viaja el contenido del caso
+      ni el alias del alumno: un WhatsApp se ve en la pantalla de bloqueo.</p>
+      <input id="wa-telefono" type="tel" placeholder="Con código de país: 5939XXXXXXXX" autocomplete="tel">
+      <div class="fila">
+        <button id="btn-wa-guardar" class="principal">Guardar</button>
+        <button id="btn-wa-baja" class="secundario">Darme de baja</button>
+      </div>
+    </div>
+    <div id="alertas"></div>
+    <h2>Denuncias</h2>
+    <div class="filtros">
+      <select id="f-estado">
+        <option value="">Todos los estados</option>
+        <option value="nueva">Nuevas</option>
+        <option value="en-revision">En revisión</option>
+        <option value="atendida">Atendidas</option>
+        <option value="cerrada">Cerradas</option>
+      </select>
+      <select id="f-severidad">
+        <option value="">Toda severidad</option>
+        <option value="critica">🔴 Crítica</option>
+        <option value="alta">🟠 Alta</option>
+        <option value="media">🔵 Media</option>
+        <option value="baja">🟢 Baja</option>
+      </select>
+      <label class="checklinea"><input type="checkbox" id="f-testigos"> Solo de testigos</label>
+    </div>
+    <p id="aviso-tope" class="sub oculto"></p>
+    <div id="denuncias"></div>
+  </section>
+</main>
+<script src="adulto.js"></script>
+</body>
+</html>

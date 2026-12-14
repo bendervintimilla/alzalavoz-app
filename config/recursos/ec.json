@@ -1,0 +1,39 @@
+{
+  "_verificado": "2026-08-01 contra fuentes oficiales: salud.gob.ec (línea 171 opción 6 y su horario), ministeriodegobierno.gob.ec (DINAPEN), educacion.gob.ec. Volver a verificar cada 6 meses.",
+  "pais": "Ecuador",
+  "zona": "America/Guayaquil",
+  "recursos": [
+    {
+      "nombre": "Emergencias (ECU 911)",
+      "contacto": "911",
+      "cuando": "Si tú o alguien está en peligro ahora mismo",
+      "horario": "24h"
+    },
+    {
+      "nombre": "Ayuda psicológica del MSP",
+      "contacto": "171, opción 6",
+      "cuando": "Si te sientes muy mal y necesitas hablar con alguien",
+      "horario": { "desde": 7, "hasta": 20 },
+      "nota": "Todos los días, de 7 de la mañana a 8 de la noche. Es gratis."
+    },
+    {
+      "nombre": "Policía especializada en niños (DINAPEN)",
+      "contacto": "1800-DELITO (1800-335486), opción 4",
+      "cuando": "Para denunciar que le hacen daño a un niño o adolescente",
+      "horario": "24h"
+    },
+    {
+      "nombre": "Ministerio de Educación",
+      "contacto": "1800-EDUCACION",
+      "cuando": "Cuando la violencia pasa en el colegio y el colegio no actúa",
+      "horario": { "desde": 8, "hasta": 17 }
+    },
+    {
+      "nombre": "Un adulto de confianza",
+      "contacto": "Tu profe, el DECE de tu colegio, tus papás",
+      "cuando": "Siempre. No tienes que cargar esto solo.",
+      "horario": "24h"
+    }
+  ],
+  "mensaje": "Lo que sientes es válido y pedir ayuda es de valientes. No estás solo."
+}

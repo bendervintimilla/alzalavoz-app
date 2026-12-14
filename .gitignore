@@ -1,0 +1,11 @@
+# Datos sensibles — JAMÁS al repositorio
+uploads/
+data/
+*.db
+*.sqlite
+
+node_modules/
+.DS_Store
+.env
+.env.*
+!.env.example

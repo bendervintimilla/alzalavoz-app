@@ -1,0 +1,35 @@
+/* Panel de adultos. Va en un archivo aparte porque la CSP no permite <style>
+   embebido (style-src 'self', sin unsafe-inline). */
+main { max-width: 760px; }
+.denuncia { border-left: 4px solid var(--suave); }
+.denuncia.sev-media { border-color: var(--acento); }
+.denuncia.sev-alta { border-color: var(--alerta); }
+.denuncia.sev-critica { border-color: var(--critico); }
+.alerta-caja { background: #3a1f24; border: 1px solid var(--critico); }
+.cabecera { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.meta { color: var(--suave); font-size: .85rem; }
+.adjuntos { display: flex; flex-wrap: wrap; gap: 10px; }
+.adjuntos button { background: transparent; color: var(--acento); border: 1px solid #2a3650; font-size: .9rem; padding: 8px 12px; }
+select.estado { width: auto; padding: 6px 10px; }
+audio { width: 100%; }
+.evidencia { max-width: 100%; border-radius: 10px; margin-top: 8px; }
+
+/* Etiquetas de contexto del caso: se leen antes que el texto */
+.etiquetas { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-size: .8rem; padding: 5px 11px; border-radius: 999px;
+  background: rgba(169,182,232,.14); border: 1px solid rgba(169,182,232,.24);
+}
+.chip.testigo { background: rgba(111,216,232,.14); border-color: rgba(111,216,232,.4); }
+.chip.grave { background: rgba(255,122,122,.16); border-color: rgba(255,122,122,.5); }
+.chip.senalado { background: rgba(255,217,142,.14); border-color: rgba(255,217,142,.42); }
+.cifra { font-size: 2.4rem; font-weight: 700; line-height: 1; }
+
+/* Backoffice: filtros y seguimiento del caso */
+.filtros { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+.filtros select { width: auto; padding: 10px 14px; font-size: .95rem; }
+.filtros .checklinea { font-size: .92rem; }
+.trabajo { border-top: 1px solid rgba(169,182,232,.16); padding-top: 12px; margin-top: 4px; }
+.trabajo summary { cursor: pointer; color: var(--acento); font-size: .92rem; }
+.trabajo > * { margin-top: 8px; }
+.trabajo textarea { min-height: 60px; }

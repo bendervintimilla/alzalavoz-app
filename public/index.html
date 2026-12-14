@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Notas</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080C20">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<button id="btn-escape" aria-label="Cerrar">✕</button>
+<div id="aviso" class="oculto" role="status" aria-live="polite"></div>
+
+<!-- Farolillo reutilizable: uno por cada cosa que el niño ha contado -->
+<svg width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="farol-papel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFE8B0"/><stop offset="35%" stop-color="#FFD98E"/><stop offset="100%" stop-color="#FF8A5C"/>
+    </linearGradient>
+    <radialGradient id="farol-llama-grad" cx="50%" cy="65%" r="55%" fx="45%" fy="55%">
+      <stop offset="0%" stop-color="#FFF8E0"/><stop offset="40%" stop-color="#FFD98E"/>
+      <stop offset="75%" stop-color="#FF8A5C"/><stop offset="100%" stop-color="#E85A30" stop-opacity="0.9"/>
+    </radialGradient>
+    <radialGradient id="farol-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFD98E" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#FFD98E" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#FF8A5C" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Caritas del ánimo. Van del azul apagado al ámbar encendido: la fila
+         entera se lee como la luz que vuelve, igual que los farolillos.
+         Emoji del sistema aquí desentonaba justo en el momento más delicado. -->
+    <radialGradient id="ga1" cx="42%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#A3B0E4"/><stop offset="60%" stop-color="#7C8AC8"/><stop offset="100%" stop-color="#525C8F"/>
+    </radialGradient>
+    <radialGradient id="ga2" cx="42%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#C3B8F0"/><stop offset="60%" stop-color="#9C8ED8"/><stop offset="100%" stop-color="#6D62A0"/>
+    </radialGradient>
+    <radialGradient id="ga3" cx="42%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#E8E2D0"/><stop offset="60%" stop-color="#CFC6AE"/><stop offset="100%" stop-color="#9A9382"/>
+    </radialGradient>
+    <radialGradient id="ga4" cx="42%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#FFEFC0"/><stop offset="60%" stop-color="#FFD98E"/><stop offset="100%" stop-color="#E9985A"/>
+    </radialGradient>
+    <radialGradient id="ga5" cx="42%" cy="28%" r="78%">
+      <stop offset="0%" stop-color="#FFF6DA"/><stop offset="55%" stop-color="#FFD07A"/><stop offset="100%" stop-color="#FF8A5C"/>
+    </radialGradient>
+    <linearGradient id="brillo-cara" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.42"/><stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Muy mal: cejas caídas, mirada baja y una lágrima. -->
+    <symbol id="cara-1" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21" fill="url(#ga1)"/>
+      <ellipse cx="24" cy="15" rx="15" ry="9" fill="url(#brillo-cara)"/>
+      <path d="M12 16.5 Q17.5 13.5 22 16.8" stroke="#333A63" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <path d="M26 16.8 Q30.5 13.5 36 16.5" stroke="#333A63" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      <ellipse cx="17" cy="24" rx="4.6" ry="5.2" fill="#FFFFFF"/><ellipse cx="31" cy="24" rx="4.6" ry="5.2" fill="#FFFFFF"/>
+      <circle cx="17" cy="25.4" r="2.8" fill="#333A63"/><circle cx="31" cy="25.4" r="2.8" fill="#333A63"/>
+      <circle cx="15.8" cy="24" r="1.2" fill="#FFFFFF"/><circle cx="29.8" cy="24" r="1.2" fill="#FFFFFF"/>
+      <path d="M17.5 36.5 Q24 31 30.5 36.5" stroke="#333A63" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <path d="M34.2 27 Q36.8 31.6 34.2 33.8 Q31.6 31.6 34.2 27 Z" fill="#A8ECFA"/>
+    </symbol>
+    <!-- Mal: sin cejas marcadas, boca hacia abajo suave. -->
+    <symbol id="cara-2" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21" fill="url(#ga2)"/>
+      <ellipse cx="24" cy="15" rx="15" ry="9" fill="url(#brillo-cara)"/>
+      <ellipse cx="17" cy="22" rx="4.6" ry="5.2" fill="#FFFFFF"/><ellipse cx="31" cy="22" rx="4.6" ry="5.2" fill="#FFFFFF"/>
+      <circle cx="17" cy="23" r="2.8" fill="#3B3260"/><circle cx="31" cy="23" r="2.8" fill="#3B3260"/>
+      <circle cx="15.8" cy="21.6" r="1.2" fill="#FFFFFF"/><circle cx="29.8" cy="21.6" r="1.2" fill="#FFFFFF"/>
+      <path d="M18 35 Q24 31.6 30 35" stroke="#3B3260" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <!-- Más o menos: boca recta. -->
+    <symbol id="cara-3" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21" fill="url(#ga3)"/>
+      <ellipse cx="24" cy="15" rx="15" ry="9" fill="url(#brillo-cara)"/>
+      <ellipse cx="17" cy="22" rx="4.6" ry="5.2" fill="#FFFFFF"/><ellipse cx="31" cy="22" rx="4.6" ry="5.2" fill="#FFFFFF"/>
+      <circle cx="17" cy="22.8" r="2.8" fill="#5C5544"/><circle cx="31" cy="22.8" r="2.8" fill="#5C5544"/>
+      <circle cx="15.8" cy="21.4" r="1.2" fill="#FFFFFF"/><circle cx="29.8" cy="21.4" r="1.2" fill="#FFFFFF"/>
+      <path d="M18.5 33.5 L29.5 33.5" stroke="#5C5544" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <!-- Bien: sonrisa tranquila y mejillas. -->
+    <symbol id="cara-4" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21" fill="url(#ga4)"/>
+      <ellipse cx="24" cy="15" rx="15" ry="9" fill="url(#brillo-cara)"/>
+      <ellipse cx="11" cy="28" rx="3.4" ry="2.3" fill="#FF8A5C" opacity="0.38"/>
+      <ellipse cx="37" cy="28" rx="3.4" ry="2.3" fill="#FF8A5C" opacity="0.38"/>
+      <ellipse cx="17" cy="21.5" rx="4.6" ry="5.4" fill="#FFFFFF"/><ellipse cx="31" cy="21.5" rx="4.6" ry="5.4" fill="#FFFFFF"/>
+      <circle cx="17" cy="22.2" r="2.9" fill="#6B4520"/><circle cx="31" cy="22.2" r="2.9" fill="#6B4520"/>
+      <circle cx="15.7" cy="20.6" r="1.3" fill="#FFFFFF"/><circle cx="29.7" cy="20.6" r="1.3" fill="#FFFFFF"/>
+      <path d="M17.5 31 Q24 37 30.5 31" stroke="#6B4520" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <!-- Muy bien: ojos de felicidad y risa abierta. -->
+    <symbol id="cara-5" viewBox="0 0 48 48">
+      <circle cx="24" cy="24" r="21" fill="url(#ga5)"/>
+      <ellipse cx="24" cy="15" rx="15" ry="9" fill="url(#brillo-cara)"/>
+      <ellipse cx="10.5" cy="28" rx="3.6" ry="2.5" fill="#FF7A4C" opacity="0.5"/>
+      <ellipse cx="37.5" cy="28" rx="3.6" ry="2.5" fill="#FF7A4C" opacity="0.5"/>
+      <path d="M12.5 23 Q17 17.5 21.5 23" stroke="#6B4520" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <path d="M26.5 23 Q31 17.5 35.5 23" stroke="#6B4520" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <path d="M16 29.5 Q24 38.5 32 29.5 Z" fill="#7A4A22"/>
+      <path d="M19 32.6 Q24 35.4 29 32.6 Q24 37.4 19 32.6 Z" fill="#FF9E8E"/>
+    </symbol>
+
+    <!-- Modo 15-18: nada antropomórfico. Una baliza que emite señal.
+         Grok dibujó las curvas de ánimo invertidas (en SVG la Y crece hacia
+         abajo): aquí van corregidas — control por encima = boca triste. -->
+    <linearGradient id="teen-spark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6FD8E8"/><stop offset="100%" stop-color="#9B8CF5"/>
+    </linearGradient>
+    <symbol id="t-animo-1" viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="22" stroke="#6272A4" stroke-width="2.5" fill="none" opacity="0.85"/>
+      <path d="M18 40 C22 30, 38 30, 42 40" stroke="#6272A4" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="t-animo-2" viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="22" stroke="#7E8BC8" stroke-width="2.5" fill="none" opacity="0.9"/>
+      <path d="M18 38 C22 32, 38 32, 42 38" stroke="#7E8BC8" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="t-animo-3" viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="22" stroke="#8FA3C4" stroke-width="2.5" fill="none"/>
+      <path d="M18 32 L42 32" stroke="#8FA3C4" stroke-width="2.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="t-animo-4" viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="22" stroke="#6FD8E8" stroke-width="2.5" fill="none" opacity="0.95"/>
+      <path d="M18 28 C22 36, 38 36, 42 28" stroke="#6FD8E8" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="t-animo-5" viewBox="0 0 60 60">
+      <circle cx="30" cy="30" r="22" stroke="#6FD8E8" stroke-width="2.5" fill="none"/>
+      <path d="M17 26 C21 40, 39 40, 43 26" stroke="#6FD8E8" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <path d="M47 8 L49 13 L54 15 L49 17 L47 22 L45 17 L40 15 L45 13 Z" fill="url(#teen-spark)" opacity="0.95"/>
+    </symbol>
+
+    <symbol id="farolillo" viewBox="0 0 60 90">
+      <ellipse cx="30" cy="42" rx="26" ry="32" fill="url(#farol-glow)"/>
+      <path d="M18 22 C16 22 14 26 14 32 L14 54 C14 60 16 64 18 64 L42 64 C44 64 46 60 46 54 L46 32 C46 26 44 22 42 22 Z" fill="url(#farol-papel)"/>
+      <path d="M22 24 L22 62" stroke="#C98B4B" stroke-width="0.6" opacity="0.25"/>
+      <path d="M30 23 L30 63" stroke="#C98B4B" stroke-width="0.7" opacity="0.2"/>
+      <path d="M38 24 L38 62" stroke="#C98B4B" stroke-width="0.6" opacity="0.25"/>
+      <ellipse cx="30" cy="44" rx="10" ry="12" fill="#FFE8B0" opacity="0.45"/>
+      <path d="M30 52 C26 48 24 42 26 36 C27 33 29 30 30 28 C31 30 33 33 34 36 C36 42 34 48 30 52 Z" fill="url(#farol-llama-grad)"/>
+      <ellipse cx="30" cy="42" rx="2.8" ry="5.5" fill="#FFF8E0" opacity="0.9"/>
+      <ellipse cx="30" cy="22" rx="13" ry="3.2" fill="#C98B4B"/>
+      <ellipse cx="30" cy="21" rx="11" ry="2.2" fill="#E0A85C"/>
+      <path d="M28 18 Q30 12 32 18" stroke="#C98B4B" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+      <ellipse cx="30" cy="64" rx="13" ry="3.2" fill="#C98B4B"/>
+      <path d="M30 67 Q28 76 30 84" stroke="#C98B4B" stroke-width="1.2" stroke-linecap="round" fill="none"/>
+      <circle cx="30" cy="86" r="1.6" fill="#C98B4B"/>
+    </symbol>
+  </defs>
+</svg>
+
+<!-- Farolillos lejanos: el cielo está lleno de otros que también hablaron -->
+<div class="cielo-fondo" aria-hidden="true">
+  <svg viewBox="0 0 60 90" class="lejano l1"><use href="#farolillo"/></svg>
+  <svg viewBox="0 0 60 90" class="lejano l2"><use href="#farolillo"/></svg>
+  <svg viewBox="0 0 60 90" class="lejano l3"><use href="#farolillo"/></svg>
+  <svg viewBox="0 0 60 90" class="lejano l4"><use href="#farolillo"/></svg>
+</div>
+
+<main id="app">
+
+  <!-- Compañeros: solo se muestra el que el chico eligió (CSS por data-compa) -->
+  <svg id="compa-lumi" class="compa" viewBox="0 0 120 120" fill="none" role="img" aria-label="Tu compañero">
+<defs>
+    <radialGradient id="lumi-lumi-body" cx="45%" cy="38%" r="55%" fx="40%" fy="32%">
+      <stop offset="0%" stop-color="#FFE8B0"/>
+      <stop offset="45%" stop-color="#FFD98E"/>
+      <stop offset="100%" stop-color="#FF8A5C"/>
+    </radialGradient>
+    <radialGradient id="lumi-lumi-belly" cx="50%" cy="55%" r="45%">
+      <stop offset="0%" stop-color="#FFF6D6" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#FFD98E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lumi-lumi-tip" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF8E0"/>
+      <stop offset="60%" stop-color="#FFD98E"/>
+      <stop offset="100%" stop-color="#FF8A5C" stop-opacity="0.6"/>
+    </radialGradient>
+    <linearGradient id="lumi-lumi-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#A8F0F8" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#6FD8E8" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft outer glow / halo -->
+  <g id="lumi-lumi-halo">
+    <circle cx="60" cy="62" r="48" fill="#FFD98E" opacity="0.08"/>
+    <circle cx="60" cy="62" r="40" fill="#FFD98E" opacity="0.12"/>
+    <circle cx="60" cy="62" r="32" fill="#FFD98E" opacity="0.18"/>
+    <circle cx="60" cy="68" r="22" fill="#FFE8B0" opacity="0.22"/>
+  </g>
+
+  <!-- Wings (behind body) -->
+  <g id="lumi-lumi-alas">
+    <!-- Left wing -->
+    <ellipse cx="32" cy="58" rx="18" ry="28" fill="url(#lumi-lumi-wing)" opacity="0.55" transform="rotate(-28 32 58)"/>
+    <ellipse cx="30" cy="56" rx="10" ry="18" fill="#A8F0F8" opacity="0.25" transform="rotate(-28 30 56)"/>
+    <!-- Right wing -->
+    <ellipse cx="88" cy="58" rx="18" ry="28" fill="url(#lumi-lumi-wing)" opacity="0.55" transform="rotate(28 88 58)"/>
+    <ellipse cx="90" cy="56" rx="10" ry="18" fill="#A8F0F8" opacity="0.25" transform="rotate(28 90 56)"/>
+  </g>
+
+  <!-- Antennae -->
+  <g id="lumi-lumi-antenas">
+    <path d="M48 38 Q42 22 36 16" stroke="#C98B4B" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <path d="M72 38 Q78 22 84 16" stroke="#C98B4B" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    <circle cx="36" cy="15" r="3.2" fill="url(#lumi-lumi-tip)"/>
+    <circle cx="84" cy="15" r="3.2" fill="url(#lumi-lumi-tip)"/>
+    <circle cx="35" cy="14" r="1.1" fill="#FFFFFF" opacity="0.75"/>
+    <circle cx="83" cy="14" r="1.1" fill="#FFFFFF" opacity="0.75"/>
+  </g>
+
+  <!-- Body -->
+  <ellipse cx="60" cy="66" rx="28" ry="32" fill="url(#lumi-lumi-body)"/>
+  <!-- Soft belly highlight -->
+  <ellipse cx="60" cy="74" rx="16" ry="14" fill="url(#lumi-lumi-belly)"/>
+  <!-- Cheek blushes -->
+  <ellipse cx="40" cy="70" rx="5" ry="3.5" fill="#FF8A5C" opacity="0.35"/>
+  <ellipse cx="80" cy="70" rx="5" ry="3.5" fill="#FF8A5C" opacity="0.35"/>
+
+  <!-- Eyes -->
+  <g id="lumi-lumi-ojos">
+    <!-- Left eye white -->
+    <ellipse cx="48" cy="58" rx="9" ry="11" fill="#FFFFFF"/>
+    <!-- Right eye white -->
+    <ellipse cx="72" cy="58" rx="9" ry="11" fill="#FFFFFF"/>
+    <!-- Iris / pupil warm brown -->
+    <ellipse cx="49.5" cy="59.5" rx="5.2" ry="6.5" fill="#5C3A1E"/>
+    <ellipse cx="73.5" cy="59.5" rx="5.2" ry="6.5" fill="#5C3A1E"/>
+    <!-- Soft amber iris ring -->
+    <ellipse cx="49.5" cy="59.5" rx="5.2" ry="6.5" fill="none" stroke="#C98B4B" stroke-width="1.2" opacity="0.5"/>
+    <ellipse cx="73.5" cy="59.5" rx="5.2" ry="6.5" fill="none" stroke="#C98B4B" stroke-width="1.2" opacity="0.5"/>
+    <!-- Primary white sparkle (big) -->
+    <circle cx="46.5" cy="55" r="2.6" fill="#FFFFFF"/>
+    <circle cx="70.5" cy="55" r="2.6" fill="#FFFFFF"/>
+    <!-- Secondary tiny sparkle -->
+    <circle cx="51.5" cy="62" r="1.2" fill="#FFFFFF" opacity="0.9"/>
+    <circle cx="75.5" cy="62" r="1.2" fill="#FFFFFF" opacity="0.9"/>
+  </g>
+
+  <!-- Small tender smile -->
+  <path d="M52 78 Q60 84 68 78" stroke="#C98B4B" stroke-width="2" stroke-linecap="round" fill="none"/>
+  </svg>
+  <svg id="compa-michi" class="compa" viewBox="0 0 120 120" fill="none" role="img" aria-label="Tu compañero">
+<defs>
+    <radialGradient id="michi-michiBody" cx="45%" cy="38%" r="58%" fx="42%" fy="35%">
+      <stop offset="0%" stop-color="#C3B8F0"/>
+      <stop offset="100%" stop-color="#8B7FE8"/>
+    </radialGradient>
+    <radialGradient id="michi-michiHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#C3B8F0" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#8B7FE8" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#8B7FE8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="michi-michiCheek" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF9EB5" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FF9EB5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="michi-michiEarIn" cx="50%" cy="60%" r="55%">
+      <stop offset="0%" stop-color="#E8B4D0"/>
+      <stop offset="100%" stop-color="#D48AB0"/>
+    </radialGradient>
+    <radialGradient id="michi-michiBelly" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#E8E2FA" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#C3B8F0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soft halo glow -->
+  <g id="michi-halo">
+    <circle cx="60" cy="62" r="48" fill="url(#michi-michiHalo)"/>
+  </g>
+
+  <!-- Fluffy curved tail peeking from side (animatable) -->
+  <g id="michi-extra">
+    <path d="M88 78 C102 70, 108 52, 100 40 C96 34, 90 36, 92 44 C94 52, 98 62, 90 72 C88 76, 86 78, 88 78Z"
+          fill="url(#michi-michiBody)" stroke="#7A6ED4" stroke-width="1.2" stroke-linejoin="round"/>
+    <ellipse cx="98" cy="42" rx="5" ry="4.5" fill="#A898E8" opacity="0.5"/>
+  </g>
+
+  <!-- Head + body mass (big round head for kids) -->
+  <ellipse cx="58" cy="68" rx="28" ry="26" fill="url(#michi-michiBody)"/>
+  <circle cx="58" cy="52" r="34" fill="url(#michi-michiBody)"/>
+
+  <!-- Soft belly patch -->
+  <ellipse cx="58" cy="72" rx="16" ry="14" fill="url(#michi-michiBelly)"/>
+
+  <!-- Ears -->
+  <path d="M32 34 L28 8 L48 28 Z" fill="url(#michi-michiBody)" stroke="#7A6ED4" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M84 34 L92 8 L68 28 Z" fill="url(#michi-michiBody)" stroke="#7A6ED4" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M34 30 L31 14 L44 26 Z" fill="url(#michi-michiEarIn)"/>
+  <path d="M82 30 L89 14 L72 26 Z" fill="url(#michi-michiEarIn)"/>
+
+  <!-- Cheeks -->
+  <ellipse cx="34" cy="58" rx="9" ry="6.5" fill="url(#michi-michiCheek)"/>
+  <ellipse cx="82" cy="58" rx="9" ry="6.5" fill="url(#michi-michiCheek)"/>
+
+  <!-- Eyes group (animatable) -->
+  <g id="michi-ojos">
+    <!-- Whites -->
+    <ellipse cx="44" cy="48" rx="11" ry="13" fill="#FFFFFF"/>
+    <ellipse cx="72" cy="48" rx="11" ry="13" fill="#FFFFFF"/>
+    <!-- Iris -->
+    <ellipse cx="45" cy="50" rx="7" ry="9" fill="#5B4BB8"/>
+    <ellipse cx="73" cy="50" rx="7" ry="9" fill="#5B4BB8"/>
+    <!-- Pupils -->
+    <ellipse cx="45.5" cy="51" rx="3.5" ry="5.5" fill="#2A2058"/>
+    <ellipse cx="73.5" cy="51" rx="3.5" ry="5.5" fill="#2A2058"/>
+    <!-- Shine -->
+    <circle cx="42" cy="45" r="3.2" fill="#FFFFFF"/>
+    <circle cx="70" cy="45" r="3.2" fill="#FFFFFF"/>
+    <circle cx="48" cy="52" r="1.3" fill="#FFFFFF" opacity="0.7"/>
+    <circle cx="76" cy="52" r="1.3" fill="#FFFFFF" opacity="0.7"/>
+  </g>
+
+  <!-- Pink triangular nose -->
+  <path d="M58 60 L53 66 L63 66 Z" fill="#F48BA8" stroke="#E07090" stroke-width="0.6" stroke-linejoin="round"/>
+
+  <!-- Tender smile -->
+  <path d="M50 70 Q58 78 66 70" fill="none" stroke="#6B5AB8" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Fine whiskers -->
+  <path d="M22 58 L40 60" fill="none" stroke="#7A6ED4" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+  <path d="M20 64 L40 64" fill="none" stroke="#7A6ED4" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+  <path d="M22 70 L40 68" fill="none" stroke="#7A6ED4" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+  <path d="M98 58 L76 60" fill="none" stroke="#7A6ED4" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+  <path d="M100 64 L76 64" fill="none" stroke="#7A6ED4" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+  <path d="M98 70 L76 68" fill="none" stroke="#7A6ED4" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Tiny feet hint -->
+  <ellipse cx="46" cy="92" rx="8" ry="5" fill="#8B7FE8" opacity="0.85"/>
+  <ellipse cx="70" cy="92" rx="8" ry="5" fill="#8B7FE8" opacity="0.85"/>
+  </svg>
+  <svg id="compa-uma" class="compa" viewBox="0 0 120 120" fill="none" role="img" aria-label="Tu compañero">
+<defs>
+    <radialGradient id="uma-umaBody" cx="45%" cy="35%" r="60%" fx="42%" fy="32%">
+      <stop offset="0%" stop-color="#A8F0F8"/>
+      <stop offset="100%" stop-color="#4FB8D8"/>
+    </radialGradient>
+    <radialGradient id="uma-umaHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A8F0F8" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#4FB8D8" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#4FB8D8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uma-umaCheek" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF9EB5" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FF9EB5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uma-umaBelly" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#E0FAFC" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#A8F0F8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="uma-umaRing" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#D0F6FA"/>
+      <stop offset="100%" stop-color="#7CC8D8"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soft halo glow -->
+  <g id="uma-halo">
+    <circle cx="60" cy="62" r="48" fill="url(#uma-umaHalo)"/>
+  </g>
+
+  <!-- Wings at sides (animatable) -->
+  <g id="uma-extra">
+    <!-- Left wing -->
+    <path d="M28 58 C12 50, 8 68, 18 78 C22 82, 30 76, 32 68 C33 62, 30 58, 28 58Z"
+          fill="url(#uma-umaBody)" stroke="#3A9BB8" stroke-width="1.2" stroke-linejoin="round" opacity="0.92"/>
+    <path d="M24 62 C16 58, 14 70, 20 74" fill="none" stroke="#7CC8D8" stroke-width="1" opacity="0.6"/>
+    <!-- Right wing -->
+    <path d="M92 58 C108 50, 112 68, 102 78 C98 82, 90 76, 88 68 C87 62, 90 58, 92 58Z"
+          fill="url(#uma-umaBody)" stroke="#3A9BB8" stroke-width="1.2" stroke-linejoin="round" opacity="0.92"/>
+    <path d="M96 62 C104 58, 106 70, 100 74" fill="none" stroke="#7CC8D8" stroke-width="1" opacity="0.6"/>
+  </g>
+
+  <!-- Oval body -->
+  <ellipse cx="60" cy="68" rx="30" ry="34" fill="url(#uma-umaBody)"/>
+
+  <!-- Soft belly -->
+  <ellipse cx="60" cy="76" rx="18" ry="20" fill="url(#uma-umaBelly)"/>
+
+  <!-- Ear tufts / feather penachos -->
+  <path d="M38 30 C34 18, 30 12, 36 8 C40 14, 44 22, 46 30 Z" fill="url(#uma-umaBody)" stroke="#3A9BB8" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M82 30 C86 18, 90 12, 84 8 C80 14, 76 22, 74 30 Z" fill="url(#uma-umaBody)" stroke="#3A9BB8" stroke-width="1" stroke-linejoin="round"/>
+
+  <!-- Head dome (merges with body) -->
+  <ellipse cx="60" cy="48" rx="28" ry="24" fill="url(#uma-umaBody)"/>
+
+  <!-- Feather rings around eyes (owl signature) -->
+  <ellipse cx="44" cy="48" rx="16" ry="18" fill="url(#uma-umaRing)" opacity="0.85"/>
+  <ellipse cx="76" cy="48" rx="16" ry="18" fill="url(#uma-umaRing)" opacity="0.85"/>
+  <ellipse cx="44" cy="48" rx="13" ry="15" fill="#B8ECF4" opacity="0.5"/>
+  <ellipse cx="76" cy="48" rx="13" ry="15" fill="#B8ECF4" opacity="0.5"/>
+
+  <!-- Cheeks -->
+  <ellipse cx="28" cy="62" rx="8" ry="6" fill="url(#uma-umaCheek)"/>
+  <ellipse cx="92" cy="62" rx="8" ry="6" fill="url(#uma-umaCheek)"/>
+
+  <!-- Eyes group (animatable) — enormous -->
+  <g id="uma-ojos">
+    <!-- Whites -->
+    <ellipse cx="44" cy="48" rx="11" ry="13" fill="#FFFFFF"/>
+    <ellipse cx="76" cy="48" rx="11" ry="13" fill="#FFFFFF"/>
+    <!-- Iris warm brown-amber -->
+    <ellipse cx="45" cy="50" rx="7.5" ry="9" fill="#C47828"/>
+    <ellipse cx="77" cy="50" rx="7.5" ry="9" fill="#C47828"/>
+    <!-- Pupils -->
+    <ellipse cx="45.5" cy="51" rx="3.8" ry="5.5" fill="#3A2010"/>
+    <ellipse cx="77.5" cy="51" rx="3.8" ry="5.5" fill="#3A2010"/>
+    <!-- Shine -->
+    <circle cx="41.5" cy="45" r="3.4" fill="#FFFFFF"/>
+    <circle cx="73.5" cy="45" r="3.4" fill="#FFFFFF"/>
+    <circle cx="48" cy="53" r="1.4" fill="#FFFFFF" opacity="0.7"/>
+    <circle cx="80" cy="53" r="1.4" fill="#FFFFFF" opacity="0.7"/>
+  </g>
+
+  <!-- Small orange beak -->
+  <path d="M60 58 L54 66 L66 66 Z" fill="#F4A040" stroke="#D88828" stroke-width="0.7" stroke-linejoin="round"/>
+  <path d="M56 64 L60 66 L64 64" fill="none" stroke="#E09030" stroke-width="0.6" stroke-linecap="round"/>
+
+  <!-- Tender smile under beak -->
+  <path d="M52 70 Q60 76 68 70" fill="none" stroke="#3A9BB8" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Tiny feet -->
+  <ellipse cx="48" cy="100" rx="7" ry="4" fill="#F4A040" opacity="0.9"/>
+  <ellipse cx="72" cy="100" rx="7" ry="4" fill="#F4A040" opacity="0.9"/>
+  <path d="M44 100 L42 104" fill="none" stroke="#D88828" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M48 101 L48 105" fill="none" stroke="#D88828" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M52 100 L54 104" fill="none" stroke="#D88828" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M68 100 L66 104" fill="none" stroke="#D88828" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M72 101 L72 105" fill="none" stroke="#D88828" stroke-width="1.2" stroke-linecap="round"/>
+  <path d="M76 100 L78 104" fill="none" stroke="#D88828" stroke-width="1.2" stroke-linecap="round"/>
+  </svg>
+  <svg id="compa-chispa" class="compa" viewBox="0 0 120 120" fill="none" role="img" aria-label="Tu compañero">
+<defs>
+    <radialGradient id="chispa-chispaBody" cx="45%" cy="35%" r="58%" fx="42%" fy="32%">
+      <stop offset="0%" stop-color="#A8F0C8"/>
+      <stop offset="100%" stop-color="#4FC88A"/>
+    </radialGradient>
+    <radialGradient id="chispa-chispaHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#A8F0C8" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#4FC88A" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#4FC88A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="chispa-chispaCheek" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF9EB5" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FF9EB5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="chispa-chispaBelly" cx="50%" cy="40%" r="55%">
+      <stop offset="0%" stop-color="#E0FAEC"/>
+      <stop offset="100%" stop-color="#B8F0D0"/>
+    </radialGradient>
+    <radialGradient id="chispa-chispaFire" cx="50%" cy="70%" r="55%">
+      <stop offset="0%" stop-color="#FFE080"/>
+      <stop offset="55%" stop-color="#FF9040"/>
+      <stop offset="100%" stop-color="#F05020"/>
+    </radialGradient>
+    <radialGradient id="chispa-chispaWing" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#C8F8D8" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#68D0A0" stop-opacity="0.7"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soft halo glow -->
+  <g id="chispa-halo">
+    <circle cx="60" cy="62" r="48" fill="url(#chispa-chispaHalo)"/>
+  </g>
+
+  <!-- Small dragon wings at sides (animatable) -->
+  <g id="chispa-extra">
+    <!-- Left wing -->
+    <path d="M30 52 C14 40, 10 58, 16 68 C20 74, 28 70, 34 62 C36 56, 34 52, 30 52Z"
+          fill="url(#chispa-chispaWing)" stroke="#3AA870" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M26 54 C18 48, 16 60, 22 66" fill="none" stroke="#7AD0A8" stroke-width="1" opacity="0.65"/>
+    <path d="M28 58 C22 54, 20 64, 24 68" fill="none" stroke="#7AD0A8" stroke-width="0.9" opacity="0.5"/>
+    <!-- Right wing -->
+    <path d="M90 52 C106 40, 110 58, 104 68 C100 74, 92 70, 86 62 C84 56, 86 52, 90 52Z"
+          fill="url(#chispa-chispaWing)" stroke="#3AA870" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M94 54 C102 48, 104 60, 98 66" fill="none" stroke="#7AD0A8" stroke-width="1" opacity="0.65"/>
+    <path d="M92 58 C98 54, 100 64, 96 68" fill="none" stroke="#7AD0A8" stroke-width="0.9" opacity="0.5"/>
+  </g>
+
+  <!-- Body -->
+  <ellipse cx="60" cy="72" rx="28" ry="30" fill="url(#chispa-chispaBody)"/>
+
+  <!-- Lighter belly -->
+  <ellipse cx="60" cy="80" rx="16" ry="18" fill="url(#chispa-chispaBelly)"/>
+
+  <!-- Big round head -->
+  <circle cx="60" cy="48" r="32" fill="url(#chispa-chispaBody)"/>
+
+  <!-- Short rounded snout -->
+  <ellipse cx="60" cy="62" rx="16" ry="12" fill="url(#chispa-chispaBody)"/>
+  <ellipse cx="60" cy="64" rx="12" ry="8" fill="#B8F0D0" opacity="0.55"/>
+
+  <!-- Tiny horns -->
+  <path d="M42 28 C40 16, 44 12, 48 20 C48 24, 46 28, 42 28Z" fill="#6AD0A0" stroke="#3AA870" stroke-width="1" stroke-linejoin="round"/>
+  <path d="M78 28 C80 16, 76 12, 72 20 C72 24, 74 28, 78 28Z" fill="#6AD0A0" stroke="#3AA870" stroke-width="1" stroke-linejoin="round"/>
+  <!-- Horn tips slightly lighter -->
+  <ellipse cx="44" cy="16" rx="2.5" ry="3" fill="#A8F0C8" opacity="0.7"/>
+  <ellipse cx="76" cy="16" rx="2.5" ry="3" fill="#A8F0C8" opacity="0.7"/>
+
+  <!-- Cheeks -->
+  <ellipse cx="34" cy="56" rx="9" ry="6.5" fill="url(#chispa-chispaCheek)"/>
+  <ellipse cx="86" cy="56" rx="9" ry="6.5" fill="url(#chispa-chispaCheek)"/>
+
+  <!-- Eyes group (animatable) — big and expressive -->
+  <g id="chispa-ojos">
+    <!-- Whites -->
+    <ellipse cx="46" cy="44" rx="11" ry="13" fill="#FFFFFF"/>
+    <ellipse cx="74" cy="44" rx="11" ry="13" fill="#FFFFFF"/>
+    <!-- Iris green -->
+    <ellipse cx="47" cy="46" rx="7" ry="9" fill="#2E8B58"/>
+    <ellipse cx="75" cy="46" rx="7" ry="9" fill="#2E8B58"/>
+    <!-- Pupils -->
+    <ellipse cx="47.5" cy="47" rx="3.5" ry="5.5" fill="#1A3A28"/>
+    <ellipse cx="75.5" cy="47" rx="3.5" ry="5.5" fill="#1A3A28"/>
+    <!-- Shine -->
+    <circle cx="44" cy="41" r="3.2" fill="#FFFFFF"/>
+    <circle cx="72" cy="41" r="3.2" fill="#FFFFFF"/>
+    <circle cx="50" cy="49" r="1.3" fill="#FFFFFF" opacity="0.7"/>
+    <circle cx="78" cy="49" r="1.3" fill="#FFFFFF" opacity="0.7"/>
+  </g>
+
+  <!-- Nostrils on snout -->
+  <ellipse cx="54" cy="64" rx="2" ry="1.5" fill="#3AA870" opacity="0.45"/>
+  <ellipse cx="66" cy="64" rx="2" ry="1.5" fill="#3AA870" opacity="0.45"/>
+
+  <!-- Tender smile -->
+  <path d="M50 70 Q60 78 70 70" fill="none" stroke="#3AA870" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Little orange fire spark from snout (cute, not scary) -->
+  <ellipse cx="60" cy="78" rx="5" ry="7" fill="url(#chispa-chispaFire)" opacity="0.95"/>
+  <ellipse cx="60" cy="75" rx="2.5" ry="3.5" fill="#FFE890" opacity="0.85"/>
+  <path d="M60 70 L58 76 L62 76 Z" fill="#FFE080" opacity="0.7"/>
+
+  <!-- Tiny feet -->
+  <ellipse cx="46" cy="100" rx="8" ry="5" fill="#4FC88A" opacity="0.9"/>
+  <ellipse cx="74" cy="100" rx="8" ry="5" fill="#4FC88A" opacity="0.9"/>
+
+  <!-- Short cute tail tip -->
+  <path d="M84 88 C96 92, 100 100, 94 104 C90 100, 86 94, 84 88Z"
+        fill="url(#chispa-chispaBody)" stroke="#3AA870" stroke-width="1" stroke-linejoin="round"/>
+  </svg>
+  <svg id="compa-senal" class="compa" viewBox="0 0 120 120" fill="none" role="img" aria-label="Tu compañero">
+<defs>
+    <linearGradient id="senal-senal-grad-nucleo" x1="30" y1="30" x2="90" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6FD8E8"/>
+      <stop offset="55%" stop-color="#4A7BF7"/>
+      <stop offset="100%" stop-color="#9B8CF5"/>
+    </linearGradient>
+    <radialGradient id="senal-senal-grad-glow" cx="60" cy="60" r="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6FD8E8" stop-opacity="0.35"/>
+      <stop offset="70%" stop-color="#4A7BF7" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#4A7BF7" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Soft core glow (presentation only) -->
+  <circle cx="60" cy="60" r="22" fill="url(#senal-senal-grad-glow)"/>
+
+  <!-- Concentric signal waves — opacity falls off outward -->
+  <g id="senal-senal-ondas">
+    <circle cx="60" cy="60" r="28" stroke="#6FD8E8" stroke-width="1.25" opacity="0.55" fill="none"/>
+    <circle cx="60" cy="60" r="38" stroke="#4A7BF7" stroke-width="1.15" opacity="0.38" fill="none"/>
+    <circle cx="60" cy="60" r="48" stroke="#9B8CF5" stroke-width="1.05" opacity="0.24" fill="none"/>
+    <circle cx="60" cy="60" r="56" stroke="#9B8CF5" stroke-width="0.9" opacity="0.12" fill="none"/>
+  </g>
+
+  <!-- Hexagonal nucleus — thin geometric frame + inner fill hint -->
+  <g id="senal-senal-nucleo">
+    <!-- Outer hex ring -->
+    <polygon
+      points="60,42 75.59,51 75.59,69 60,78 44.41,69 44.41,51"
+      stroke="url(#senal-senal-grad-nucleo)"
+      stroke-width="1.75"
+      fill="none"
+      stroke-linejoin="miter"/>
+    <!-- Inner hex (tighter, slightly brighter) -->
+    <polygon
+      points="60,48 70.39,54 70.39,66 60,72 49.61,66 49.61,54"
+      stroke="#6FD8E8"
+      stroke-width="1.2"
+      fill="#4A7BF7"
+      fill-opacity="0.18"
+      stroke-linejoin="miter"
+      opacity="0.95"/>
+    <!-- Center point / beacon dot -->
+    <circle cx="60" cy="60" r="3.2" fill="#6FD8E8"/>
+    <circle cx="60" cy="60" r="1.4" fill="#FFFFFF" opacity="0.85"/>
+  </g>
+  </svg>
+  <svg id="compa-pulso" class="compa" viewBox="0 0 120 120" fill="none" role="img" aria-label="Tu compañero">
+<defs>
+    <linearGradient id="pulso-onda-grad" x1="8" y1="60" x2="112" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9B8CF5"/>
+      <stop offset="45%" stop-color="#6FD8E8"/>
+      <stop offset="72%" stop-color="#FF5FA2"/>
+      <stop offset="100%" stop-color="#9B8CF5"/>
+    </linearGradient>
+    <radialGradient id="pulso-halo-grad" cx="60" cy="60" r="54" gradientUnits="userSpaceOnUse">
+      <stop offset="55%" stop-color="#6FD8E8" stop-opacity="0"/>
+      <stop offset="78%" stop-color="#9B8CF5" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FF5FA2" stop-opacity="0.06"/>
+    </radialGradient>
+    <linearGradient id="pulso-anillo-grad" x1="12" y1="18" x2="108" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6FD8E8"/>
+      <stop offset="50%" stop-color="#9B8CF5"/>
+      <stop offset="100%" stop-color="#FF5FA2"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Aura: anillo + halo exterior -->
+  <g id="pulso-aura">
+    <circle cx="60" cy="60" r="54" fill="url(#pulso-halo-grad)"/>
+    <circle cx="60" cy="60" r="48" stroke="url(#pulso-anillo-grad)" stroke-width="1.25" stroke-opacity="0.85" fill="none"/>
+    <circle cx="60" cy="60" r="42" stroke="#6FD8E8" stroke-width="0.6" stroke-opacity="0.22" fill="none"/>
+  </g>
+
+  <!-- Núcleo: onda / pulso horizontal -->
+  <g id="pulso-nucleo">
+    <!-- línea base sutil -->
+    <line x1="14" y1="60" x2="106" y2="60" stroke="#6FD8E8" stroke-width="0.5" stroke-opacity="0.2"/>
+    <!-- forma de onda irregular elegante (visualizador / ECG) -->
+    <path
+      d="M14 60
+         L22 60
+         L26 54
+         L30 66
+         L34 48
+         L38 72
+         L42 38
+         L46 82
+         L50 28
+         L54 70
+         L58 52
+         L62 60
+         L66 44
+         L70 76
+         L74 32
+         L78 68
+         L82 50
+         L86 64
+         L90 56
+         L94 60
+         L106 60"
+      stroke="url(#pulso-onda-grad)"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      fill="none"/>
+    <!-- acento magenta en el pico más alto -->
+    <circle cx="50" cy="28" r="1.8" fill="#FF5FA2" fill-opacity="0.95"/>
+    <circle cx="50" cy="28" r="3.2" fill="#FF5FA2" fill-opacity="0.22"/>
+    <!-- nodos sutiles en picos secundarios -->
+    <circle cx="38" cy="72" r="1.2" fill="#6FD8E8" fill-opacity="0.75"/>
+    <circle cx="74" cy="32" r="1.2" fill="#9B8CF5" fill-opacity="0.8"/>
+  </g>
+  </svg>
+  <svg id="compa-orbita" class="compa" viewBox="0 0 120 120" fill="none" role="img" aria-label="Tu compañero">
+<defs>
+    <radialGradient id="orbita-core-grad" cx="60" cy="60" r="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#6FD8E8"/>
+      <stop offset="100%" stop-color="#4A7BF7" stop-opacity="0.15"/>
+    </radialGradient>
+    <radialGradient id="orbita-glow-core" cx="60" cy="60" r="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6FD8E8" stop-opacity="0.35"/>
+      <stop offset="60%" stop-color="#4A7BF7" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#4A7BF7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orbita-orb-a" x1="20" y1="40" x2="100" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A7BF7" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#9B8CF5" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#6FD8E8" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="orbita-orb-b" x1="30" y1="90" x2="90" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6FD8E8" stop-opacity="0.4"/>
+      <stop offset="50%" stop-color="#4A7BF7" stop-opacity="0.85"/>
+      <stop offset="100%" stop-color="#9B8CF5" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="orbita-orb-c" x1="15" y1="70" x2="105" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9B8CF5" stop-opacity="0.3"/>
+      <stop offset="50%" stop-color="#6FD8E8" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#4A7BF7" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Aura: elipses de órbita -->
+  <g id="orbita-aura">
+    <!-- órbita 1 ~ -28° -->
+    <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(-28 60 60)"
+             stroke="url(#orbita-orb-a)" stroke-width="1" fill="none"/>
+    <!-- órbita 2 ~ 42° -->
+    <ellipse cx="60" cy="60" rx="40" ry="22" transform="rotate(42 60 60)"
+             stroke="url(#orbita-orb-b)" stroke-width="0.9" fill="none"/>
+    <!-- órbita 3 ~ 8° (casi horizontal, más amplia) -->
+    <ellipse cx="60" cy="60" rx="50" ry="14" transform="rotate(8 60 60)"
+             stroke="url(#orbita-orb-c)" stroke-width="0.75" fill="none"/>
+  </g>
+
+  <!-- Núcleo: punto central + nodos de constelación + enlaces -->
+  <g id="orbita-nucleo">
+    <!-- glow del centro -->
+    <circle cx="60" cy="60" r="18" fill="url(#orbita-glow-core)"/>
+    <!-- núcleo luminoso -->
+    <circle cx="60" cy="60" r="4.5" fill="url(#orbita-core-grad)"/>
+    <circle cx="60" cy="60" r="2.2" fill="#FFFFFF" fill-opacity="0.9"/>
+
+    <!--
+      Nodos en posiciones aproximadas sobre las órbitas.
+      Coordenadas elegidas a ojo para legibilidad a 84px.
+    -->
+    <!-- nodos -->
+    <circle cx="98" cy="48" r="2.1" fill="#6FD8E8"/>
+    <circle cx="22" cy="72" r="1.8" fill="#9B8CF5"/>
+    <circle cx="78" cy="88" r="1.9" fill="#4A7BF7"/>
+    <circle cx="38" cy="28" r="1.7" fill="#6FD8E8"/>
+    <circle cx="92" cy="78" r="1.5" fill="#9B8CF5"/>
+    <circle cx="28" cy="52" r="1.6" fill="#4A7BF7"/>
+    <circle cx="70" cy="22" r="1.4" fill="#9B8CF5"/>
+
+    <!-- líneas de constelación (finísimas) -->
+    <line x1="60" y1="60" x2="98" y2="48" stroke="#6FD8E8" stroke-width="0.55" stroke-opacity="0.55"/>
+    <line x1="60" y1="60" x2="22" y2="72" stroke="#9B8CF5" stroke-width="0.5" stroke-opacity="0.5"/>
+    <line x1="60" y1="60" x2="78" y2="88" stroke="#4A7BF7" stroke-width="0.5" stroke-opacity="0.5"/>
+    <line x1="60" y1="60" x2="38" y2="28" stroke="#6FD8E8" stroke-width="0.5" stroke-opacity="0.45"/>
+    <line x1="98" y1="48" x2="92" y2="78" stroke="#9B8CF5" stroke-width="0.45" stroke-opacity="0.4"/>
+    <line x1="38" y1="28" x2="70" y2="22" stroke="#6FD8E8" stroke-width="0.45" stroke-opacity="0.4"/>
+    <line x1="22" y1="72" x2="28" y2="52" stroke="#4A7BF7" stroke-width="0.45" stroke-opacity="0.4"/>
+    <line x1="78" y1="88" x2="92" y2="78" stroke="#4A7BF7" stroke-width="0.4" stroke-opacity="0.35"/>
+    <line x1="28" y1="52" x2="38" y2="28" stroke="#9B8CF5" stroke-width="0.4" stroke-opacity="0.3"/>
+
+    <!-- micro-brillos en nodos clave -->
+    <circle cx="98" cy="48" r="3.6" fill="#6FD8E8" fill-opacity="0.18"/>
+    <circle cx="78" cy="88" r="3.2" fill="#4A7BF7" fill-opacity="0.16"/>
+    <circle cx="38" cy="28" r="3" fill="#6FD8E8" fill-opacity="0.14"/>
+  </g>
+  </svg>
+
+  <!-- Bienvenida -->
+  <section id="pantalla-inicio" class="pantalla activa">
+    <h1>Alza<span>La</span>Voz</h1>
+    <p class="sub" data-txt="lema">Aquí puedes contar lo que te pasa.<br>Nadie sabrá quién eres. Solo tú.</p>
+    <div class="tarjeta">
+      <label for="alias">Tu nombre secreto</label>
+      <input id="alias" placeholder="El que inventaste" autocomplete="off">
+      <label for="pin">Tu PIN</label>
+      <input id="pin" type="password" inputmode="numeric" placeholder="4 a 6 números" autocomplete="off">
+      <button class="principal" data-accion="entrar">Entrar</button>
+      <button class="secundario" data-pantalla="pantalla-registro">Es mi primera vez</button>
+    </div>
+    <p class="aviso">Si estás en peligro ahora mismo, llama al <strong>911</strong>.</p>
+  </section>
+
+  <!-- Registro -->
+  <section id="pantalla-registro" class="pantalla">
+    <h2>Inventa quién quieres ser aquí</h2>
+    <p class="sub">Sin tu nombre real. Sin correo. Sin teléfono.</p>
+    <div class="tarjeta">
+      <label for="reg-codigo">Código de tu colegio</label>
+      <input id="reg-codigo" placeholder="ALZA-XXX-XXX" autocomplete="off" class="mayus">
+      <p class="ayuda">Te lo dan tu profe o el DECE. Es la llave de tu colegio.</p>
+      <label>¿Cuántos años tienes?</label>
+      <div class="franjas" id="franjas">
+        <button type="button" data-franja="peques">8 a 11</button>
+        <button type="button" data-franja="medianos" class="elegida">12 a 14</button>
+        <button type="button" data-franja="grandes">15 a 18</button>
+      </div>
+      <p class="ayuda">Solo para que la app se vea como a ti te gusta. No guardamos tu edad exacta.</p>
+
+      <label id="compas-label">¿Quién te acompaña?</label>
+      <div class="compas" id="compas">
+        <button type="button" data-compa="lumi" class="elegida"><span class="nombre">Lumi</span></button>
+        <button type="button" data-compa="michi"><span class="nombre">Michi</span></button>
+        <button type="button" data-compa="uma"><span class="nombre">Uma</span></button>
+        <button type="button" data-compa="chispa"><span class="nombre">Chispa</span></button>
+      </div>
+      <div class="compas oculto" id="emblemas">
+        <button type="button" data-compa="senal" class="elegida"><span class="nombre">Señal</span></button>
+        <button type="button" data-compa="pulso"><span class="nombre">Pulso</span></button>
+        <button type="button" data-compa="orbita"><span class="nombre">Órbita</span></button>
+      </div>
+      <label for="reg-alias">Tu nombre secreto</label>
+      <input id="reg-alias" placeholder="Por ejemplo: halcon22" autocomplete="off">
+      <div id="sugerencias" class="fila oculto"></div>
+      <label for="reg-pin">Tu PIN</label>
+      <input id="reg-pin" type="password" inputmode="numeric" placeholder="4 a 6 números">
+      <label for="reg-pin-sos">PIN de emergencia (opcional)</label>
+      <input id="reg-pin-sos" type="password" inputmode="numeric" placeholder="Otro distinto">
+      <p class="ayuda destacada">🛡️ El <strong>PIN de emergencia</strong> es tu escudo. Si alguien te obliga a abrir esto,
+      escribe ese PIN: solo verá una calculadora. Nosotros avisamos en silencio a un adulto que te cuida.</p>
+      <div id="consentimiento" class="ayuda destacada oculto">
+        <p><strong>Antes de crear tu cuenta</strong></p>
+        <p>Desde los 15 años decides tú sobre tus datos. Esto es lo que va a pasar con ellos:</p>
+        <ul class="lista-clara">
+          <li>Guardamos tu alias, lo que cuentes y lo que subas. <strong>Nunca tu nombre, correo ni teléfono.</strong></li>
+          <li>Todo va cifrado. Quien abra la base de datos ve códigos, no lo que escribiste.</li>
+          <li>Solo lo lee el equipo de tu colegio (DECE y docentes). Las familias no.</li>
+          <li>Puedes pedir que borremos todo cuando quieras.</li>
+        </ul>
+        <label class="checklinea"><input type="checkbox" id="acepto"> <span>Lo entiendo y quiero crear mi cuenta</span></label>
+      </div>
+      <button class="principal" data-accion="registrar">Crear mi lugar</button>
+      <button class="secundario" data-pantalla="pantalla-inicio">Volver</button>
+    </div>
+  </section>
+
+  <!-- Inicio -->
+  <section id="pantalla-home" class="pantalla">
+    <h2 class="saludo">Hola, <span id="home-alias"></span></h2>
+    <div class="tarjeta">
+      <h3 data-txt="animoTitulo">¿Cómo te sientes hoy?</h3>
+      <div class="animo" id="animo">
+        <button data-nivel="1" aria-label="Muy mal">
+          <svg class="ico-nino" viewBox="0 0 48 48" aria-hidden="true"><use href="#cara-1"/></svg>
+          <svg class="ico-teen" viewBox="0 0 60 60" aria-hidden="true"><use href="#t-animo-1"/></svg></button>
+        <button data-nivel="2" aria-label="Mal">
+          <svg class="ico-nino" viewBox="0 0 48 48" aria-hidden="true"><use href="#cara-2"/></svg>
+          <svg class="ico-teen" viewBox="0 0 60 60" aria-hidden="true"><use href="#t-animo-2"/></svg></button>
+        <button data-nivel="3" aria-label="Más o menos">
+          <svg class="ico-nino" viewBox="0 0 48 48" aria-hidden="true"><use href="#cara-3"/></svg>
+          <svg class="ico-teen" viewBox="0 0 60 60" aria-hidden="true"><use href="#t-animo-3"/></svg></button>
+        <button data-nivel="4" aria-label="Bien">
+          <svg class="ico-nino" viewBox="0 0 48 48" aria-hidden="true"><use href="#cara-4"/></svg>
+          <svg class="ico-teen" viewBox="0 0 60 60" aria-hidden="true"><use href="#t-animo-4"/></svg></button>
+        <button data-nivel="5" aria-label="Muy bien">
+          <svg class="ico-nino" viewBox="0 0 48 48" aria-hidden="true"><use href="#cara-5"/></svg>
+          <svg class="ico-teen" viewBox="0 0 60 60" aria-hidden="true"><use href="#t-animo-5"/></svg></button>
+      </div>
+      <p class="etiqueta-animo" id="etiqueta-animo" data-txt="animoPie">Toca la carita que más se parece a cómo estás</p>
+      <textarea id="checkin-nota" aria-label="¿Quieres contarme algo más? (opcional)" data-ph="checkinPh" placeholder="¿Quieres contarme algo más? (si no quieres, no pasa nada)"></textarea>
+    </div>
+
+    <button class="principal grande urgente" data-pantalla="pantalla-rapida" id="btn-rapido">
+      <span class="mic-icono" aria-hidden="true">🎤</span>
+      <span data-txt="botonRapido">Contarlo rápido, hablando</span>
+    </button>
+
+    <button class="principal grande" data-pantalla="pantalla-denuncia" id="btn-contar">
+      <svg class="icono-farol" viewBox="0 0 60 90" aria-hidden="true"><use href="#farolillo"/></svg>
+      <span data-txt="botonContar">Quiero contar lo que me pasa</span>
+    </button>
+
+    <div class="tarjeta">
+      <h3 data-txt="cieloTitulo">Mi cielo</h3>
+      <p class="pie" data-txt="cieloPie">Cada cosa que cuentas es un farolillo. Se enciende más cuando alguien lo está atendiendo.</p>
+      <ul id="lista-denuncias" class="cielo"><li class="vacio">Tu cielo todavía está esperando tu primera luz.</li></ul>
+    </div>
+    <button class="secundario" data-accion="salir">Cerrar sesión</button>
+  </section>
+
+  <!-- Contar rápido: una nota de voz basta. Escribir es la barrera que hace
+       que un niño abandone a mitad. -->
+  <section id="pantalla-rapida" class="pantalla">
+    <h2 class="centrado" data-txt="rapidoTitulo">Cuéntalo hablando</h2>
+    <p class="sub" data-txt="rapidoSub">Aprieta y habla. Con eso basta.<br>Lo demás es opcional.</p>
+    <div class="tarjeta">
+      <button id="btn-grabar-rapido" class="grabador" data-accion="grabar-rapido" aria-label="Grabar">
+        <span class="grabador-punto" aria-hidden="true"></span>
+        <span id="grabador-texto">Mantén apretado para hablar</span>
+      </button>
+      <p id="estado-rapido" class="pie centrado"></p>
+
+      <label data-txt="aQuienLabel">¿A quién le está pasando?</label>
+      <div class="franjas" id="sobre-rapido">
+        <button type="button" data-sobre="mi" class="elegida">A mí</button>
+        <button type="button" data-sobre="otro">A otra persona</button>
+      </div>
+
+      <label for="rapido-quien" data-txt="quienLabel">¿Quién lo está haciendo? (si quieres)</label>
+      <input id="rapido-quien" placeholder="Nombre o cómo le dicen" autocomplete="off">
+      <label class="checklinea"><input type="checkbox" id="rapido-adulto"> <span data-txt="adultoLabel">Es un adulto del colegio</span></label>
+
+      <button id="btn-enviar-rapido" class="principal" data-accion="enviar-rapido" data-txt="botonEnviarRapido">Enviar</button>
+      <button class="secundario" data-pantalla="pantalla-home">Volver</button>
+    </div>
+  </section>
+
+  <!-- Contar -->
+  <section id="pantalla-denuncia" class="pantalla">
+    <h2 data-txt="contarTitulo">Cuéntame qué pasó</h2>
+    <p class="sub" data-txt="contarSub">Tómate el tiempo que necesites.<br>Estás haciendo algo valiente.</p>
+    <div class="tarjeta">
+      <label data-txt="aQuienLabel">¿A quién le está pasando?</label>
+      <div class="franjas" id="sobre-detalle">
+        <button type="button" data-sobre="mi" class="elegida">A mí</button>
+        <button type="button" data-sobre="otro">A otra persona</button>
+      </div>
+      <label for="den-tipo" data-txt="tipoLabel">¿Qué está pasando?</label>
+      <select id="den-tipo">
+        <option value="verbal">Me insultan o se burlan</option>
+        <option value="fisico">Me pegan o me hacen daño</option>
+        <option value="ciberacoso">Me molestan por internet o el celular</option>
+        <option value="discriminacion">Me molestan por cómo soy</option>
+        <option value="rumores">Inventan cosas de mí / rumores</option>
+        <option value="pertenencias">Me quitan o rompen mis cosas</option>
+        <option value="exclusion">Me dejan de lado a propósito</option>
+        <option value="otro">Otra cosa</option>
+      </select>
+      <label for="den-desc" data-txt="descLabel">¿Qué pasó?</label>
+      <textarea id="den-desc" rows="5" data-ph="descPh" placeholder="Con tus palabras. Todo lo que cuentes ayuda."></textarea>
+      <label for="den-lugar">¿Dónde pasa? (si quieres)</label>
+      <input id="den-lugar" placeholder="En el recreo, en un grupo de WhatsApp...">
+      <label for="den-quien" data-txt="quienLabel">¿Quién lo está haciendo? (si quieres)</label>
+      <input id="den-quien" placeholder="Nombre o cómo le dicen" autocomplete="off">
+      <label class="checklinea"><input type="checkbox" id="den-adulto"> <span data-txt="adultoLabel">Es un adulto del colegio</span></label>
+      <label for="den-archivos">¿Tienes fotos o capturas? (si quieres)</label>
+      <input id="den-archivos" type="file" multiple accept="image/*,video/*,audio/*">
+      <label data-txt="vozLabel">¿Prefieres contarlo hablando?</label>
+      <div class="fila">
+        <button id="btn-grabar" class="secundario" data-accion="grabar" data-txt="botonGrabar">🎤 Grabar mi voz</button>
+        <span id="estado-grabacion"></span>
+      </div>
+      <button id="btn-enviar" class="principal" data-accion="enviar" data-txt="botonEnviar">Soltar mi farolillo</button>
+      <button class="secundario" data-pantalla="pantalla-home">Volver</button>
+    </div>
+  </section>
+
+  <!-- Enviado -->
+  <section id="pantalla-gracias" class="pantalla">
+    <div class="farol-suelto"><svg viewBox="0 0 60 90" aria-hidden="true"><use href="#farolillo"/></svg></div>
+    <h2 class="centrado" data-txt="graciasTitulo">Tu farolillo ya está en el cielo</h2>
+    <p class="sub" data-txt="graciasSub">Llegó seguro. Un adulto que te cuida lo va a leer.<br>Lo hiciste muy bien.</p>
+    <div id="caja-recursos" class="tarjeta oculto"></div>
+    <button class="principal" data-accion="volver-home" data-txt="botonVolver">Volver a mi cielo</button>
+  </section>
+</main>
+
+<!-- Camuflaje -->
+<div id="camuflaje" class="oculto">
+  <div class="calc">
+    <div id="calc-pantalla">0</div>
+    <div class="calc-teclas">
+      <button>7</button><button>8</button><button>9</button><button>÷</button>
+      <button>4</button><button>5</button><button>6</button><button>×</button>
+      <button>1</button><button>2</button><button>3</button><button>−</button>
+      <button>0</button><button>.</button><button>=</button><button>+</button>
+      <button class="calc-c">C</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
